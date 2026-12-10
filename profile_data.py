@@ -2,7 +2,7 @@
 import pandas as pd
 from pathlib import Path
 
-folder = Path("FinOpsFlow/data/raw")
+folder = Path("data/raw")
 
 files = [
     "focusdata.csv",
