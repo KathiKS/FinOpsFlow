@@ -6,3 +6,21 @@ __pycache__/
 venv/
 .DS_Store
 .vscode/
+# DuckDB database files
+*.duckdb
+*.duckdb.wal
+
+# dbt generated files
+**/target/
+**/dbt_packages/
+
+# Logs
+logs/
+**/logs/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local dbt profiles
+profiles.yml
