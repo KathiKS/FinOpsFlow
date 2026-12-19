@@ -1,3 +1,4 @@
+
 import pandas as pd
 from pathlib import Path
 
@@ -9,7 +10,9 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 files = [
     "focusdata.csv",
-    "cloud_cost_usage.csv"
+    "cloud_cost_usage.csv",
+    "servers.csv",
+    "access_logs.csv"
 ]
 
 for filename in files:
