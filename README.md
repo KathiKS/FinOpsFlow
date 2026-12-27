@@ -154,4 +154,39 @@ My objective is to build a reliable backend and data processing pipeline that co
 
 Through this project, I aim to strengthen my practical experience in Python backend development, data engineering, cloud cost analysis, API development, and collaborative software development.
 
-**Project Status:** In Development
+**Project Status:** 
+
+### Week 1: Project Understanding & Data Preparation
+**Phase 1 | December 5 – December 11, 2026**
+
+- Studied the project requirements and objectives of FinOpsFlow: Cloud Cost Intelligence & Unit Economics Engine.
+- Analyzed the project workflow and identified the required data processing and analytics components.
+- Explored and selected the available cloud cost dataset in FOCUS format.
+- Downloaded and prepared a dataset containing approximately 10,000 records.
+- Examined the dataset structure, columns, data types, and available cost-related attributes.
+- Identified important fields such as `BilledCost`, `EffectiveCost`, `ListCost`, `ProviderName`, `ServiceName`, `RegionName`, and billing period details.
+- Established the initial GitHub repository and project directory structure.
+- Organized the raw datasets for further processing and analysis.
+
+**Technologies Used:** Python, CSV, FOCUS Dataset, Git, GitHub, VS Code.
+
+### Week 2: Data Processing, Normalization & Analytics Setup
+**Phase 2 | December 12 – December 18, 2026**
+
+- Converted the prepared 10,000-row CSV dataset into Apache Parquet format for efficient storage and analytical processing.
+- Installed and configured DuckDB for querying structured cloud cost data.
+- Executed SQL queries using DuckDB to test data accessibility and query performance.
+- Performed data normalization to organize the cloud cost information into a structured format.
+- Implemented the normalized data processing workflow while maintaining the original cost values.
+- Initialized the dbt analytics project structure for future data transformation and modeling.
+- Performed source-to-normalized dataset validation.
+
+**Validation Results:**
+- Original dataset records: 10,000.
+- Normalized dataset records: 10,000.
+- Verified that the original and normalized row counts match.
+- Validated preservation of `BilledCost`, `EffectiveCost`, and `ListCost` values.
+- Compared original and normalized cost totals to ensure financial data integrity.
+- Tested DuckDB query execution and observed improved query execution time in repeated testing.
+
+**Technologies Used:** Python, Pandas, Apache Parquet, DuckDB, SQL, dbt, Git, GitHub.
