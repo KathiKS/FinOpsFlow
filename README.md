@@ -190,3 +190,22 @@ Through this project, I aim to strengthen my practical experience in Python back
 - Tested DuckDB query execution and observed improved query execution time in repeated testing.
 
 **Technologies Used:** Python, Pandas, Apache Parquet, DuckDB, SQL, dbt, Git, GitHub.
+
+
+### Week 2: Verified completion of the available-data pipeline (December 31, 2026)
+
+- Implemented reusable FOCUS-style normalization and validation in `src/normalization/focus_normalizer.py`. The existing normalized Parquet matched the regenerated output and was left unchanged.
+- Loaded `focusdata_normalized` into the existing local DuckDB using `scripts/load_normalized.py` without dropping the other source tables.
+- Created the dbt staging view and three aggregate tables: `daily_cost`, `account_cost`, and `service_category_cost`.
+- Verified source CSV, normalized Parquet, DuckDB and dbt outputs preserve 10,000 records and the original cost totals. All 20 selected dbt build operations passed (4 models, 16 tests; 0 warnings, 0 errors).
+- Documented the field mapping and source-data limitations in [data dictionary](docs/data_dictionary.md) and [data quality report](docs/data_quality_report.md).
+
+| Model | Output rows | Records represented |
+|---|---:|---:|
+| daily_cost | 30 | 10,000 |
+| account_cost | 3 | 10,000 |
+| service_category_cost | 29 | 10,000 |
+
+Total BilledCost: 151.43009124 USD; EffectiveCost: 101.36188971 USD; ListCost: 158.70702831 USD. The original missing ServiceCategory is preserved in the source and shown under an explicit unclassified reporting category only. Separate raw AWS CUR/Azure billing files and a 10-million-row benchmark are not available; this does not claim certified FOCUS 1.0 compliance or benchmark completion.
+
+Run from the project root: `python src/normalization/focus_normalizer.py` and `python scripts/load_normalized.py`. In `finopsflow_dbt`, create a local profile from `profiles.example.yml` as `local_profile/profiles.yml`, then run `dbt build --profiles-dir local_profile --select path:models/finopsflow week2_cost_reconciliation`.

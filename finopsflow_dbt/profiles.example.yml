@@ -1,0 +1,8 @@
+finopsflow_dbt:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('FINOPSFLOW_DUCKDB_PATH', '../data/finopsflow.duckdb') }}"
+      schema: main
+      threads: 2

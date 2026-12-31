@@ -1,0 +1,7 @@
+version: 2
+sources:
+  - name: billing
+    schema: main
+    tables:
+      - name: focusdata_normalized
+        description: Existing FOCUS-style sample standardized without inventing source values.

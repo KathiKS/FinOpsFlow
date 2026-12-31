@@ -24,3 +24,6 @@ __pycache__/
 
 # Local dbt profiles
 profiles.yml
+
+# Local Week 2 dbt profile and generated user metadata
+finopsflow_dbt/local_profile/
