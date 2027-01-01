@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinOpsFlow · Cloud spend</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1050px;padding:4vw;background:#f2f5f8;color:#162e41;font:16px/1.5 system-ui}
+header,.grid,.row{display:flex;align-items:center;gap:1rem;justify-content:space-between}
+.grid{align-items:stretch;flex-wrap:wrap}
+.grid>*{flex:1 1 180px;min-width:0}
+section,article{background:white;padding:22px;border:1px solid #dde6ec;border-radius:14px;margin-top:16px}
+h1{margin-bottom:0;letter-spacing:-.04em}
+h2{font-size:20px;margin:0 0 12px}
+strong,a{color:#006d68}
+b{font-size:clamp(21px,3vw,30px);display:block;overflow-wrap:anywhere}
+p,label,article{color:#486072}
+input{display:block;width:100%;padding:10px;font:inherit;border:1px solid #bbcbd2;border-radius:6px}
+.row{margin-top:14px;flex-wrap:wrap}
+.bar{height:9px;border-radius:6px;background:#09867d}
+output{font-weight:bold;color:#006d68;overflow-wrap:anywhere}
+</style>
+<header><strong>FinOpsFlow</strong><a href="/docs">API reference</a></header>
+<h1>Cloud spend</h1>
+<p id="period" role="status">Loading billing data…</p>
+<main hidden>
+<div class="grid">
+<article>Billed cost<b id="billed"></b></article>
+<article>Effective cost<b id="effective"></b></article>
+<article>List cost<b id="list"></b></article>
+</div>
+<section><h2>Billed cost by provider</h2><div id="providers"></div></section>
+<section><h2>Unit cost calculator</h2>
+<p>Enter usage across all providers for the billing period above. Each estimate divides billed cost by the count you enter.</p>
+<form class="grid">
+<label>Active users<input name="active_users" type="number" min="0" max="9007199254740991"><output>—</output></label>
+<label>API calls<input name="api_calls" type="number" min="0" max="9007199254740991"><output>—</output></label>
+<label>Transactions<input name="transactions" type="number" min="0" max="9007199254740991"><output>—</output></label>
+</form></section>
+</main>
+<script>
+const get = id => document.getElementById(id)
+const money = value => value.toLocaleString('en-US',{style:'currency',currency:'USD'})
+async function read(path) {
+  const response = await fetch('/api/'+path)
+  if (!response.ok) throw Error('Billing data unavailable. Check the normalized Parquet file.')
+  return response.json()
+}
+async function load() {
+  const [total, rows] = await Promise.all([read('summary'),read('providers')])
+  get('period').textContent = [total.first_day+' to '+total.last_day,
+    total.records.toLocaleString()+' records',total.currency].join(' · ')
+  for (const key of ['billed','effective','list']) get(key).textContent = money(total[key+'_cost'])
+  for (const row of rows) {
+    const line = document.createElement('div')
+    line.className = 'row'
+    const value = document.createElement('strong')
+    value.textContent = money(row.billed_cost)
+    line.append(row.provider,value)
+    const bar = document.createElement('div')
+    bar.className = 'bar'
+    bar.style.width = (total.billed_cost > 0 ? 100*row.billed_cost/total.billed_cost : 0)+'%'
+    get('providers').append(line,bar)
+  }
+  document.querySelector('main').hidden = false
+}
+const form = document.querySelector('form')
+let revision = 0
+form.oninput = async () => {
+  const current = ++revision
+  const outputs = form.querySelectorAll('output')
+  outputs.forEach(out => out.textContent = '—')
+  if (!form.checkValidity()) return
+  const params = new URLSearchParams()
+  for (const [name,value] of new FormData(form)) if (value) params.set(name,value)
+  try {
+    const data = await read('unit-economics?'+params)
+    if (current !== revision) return
+    const values = [data.cost_per_active_user,data.cost_per_api_call,data.cost_per_transaction]
+    values.forEach((value,i) => outputs[i].textContent = value == null ? '—' : '$'+Number(value.toPrecision(7)))
+  } catch {
+    if (current === revision) outputs.forEach(out => out.textContent = 'Unavailable')
+  }
+}
+load().catch(error => get('period').textContent = error.message)
+</script>
+</html>

@@ -2,3 +2,6 @@ pandas
 pyarrow
 duckdb
 dbt-duckdb
+fastapi
+uvicorn
+httpx

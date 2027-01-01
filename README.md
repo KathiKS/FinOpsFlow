@@ -101,6 +101,40 @@ Each team member works on their own branch. Changes are reviewed before being me
 - Provide APIs for cloud cost summaries and provider comparisons.
 - Integrate unit economics calculations.
 
+#### Week 3 local API
+
+From the repository root, run the following in PowerShell with Python 3.12.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m uvicorn src.api:app --host 127.0.0.1 --port 8000
+```
+
+Open the [dashboard preview](http://127.0.0.1:8000/) or [interactive API docs](http://127.0.0.1:8000/docs).
+DuckDB reads `data/processed/focusdata_normalized.parquet` directly. No dbt database or external service is required.
+
+| GET route | Result |
+|---|---|
+| `/api/summary` | Record count, first and last charge dates, billed, effective and list costs |
+| `/api/costs` | Set `group_by` to day (default), provider, account or service. Account and service category retain provider detail as in dbt. |
+| `/api/providers` | Provider totals in descending order of billed cost |
+| `/api/unit-economics` | Billed cost divided separately by active_users, api_calls and transactions |
+
+Each route accepts inclusive `start` and `end` dates (YYYY-MM-DD), exact `provider` and a single `currency` (default USD). Dates use ChargePeriodStart. No currency conversion is applied.
+Invalid ranges or counts return 422, no matching rows return 404, and unavailable billing data returns 503.
+
+SQL sums skip missing prices. The Oracle Others category has no list cost and returns null for that field.
+
+This example uses hypothetical counts for September AWS charges.
+
+```text
+/api/unit-economics?provider=AWS&start=2024-09-01&end=2024-09-30&active_users=100&api_calls=5000&transactions=200
+```
+
+Use counts from the same period and provider scope. Omitted or zero counts return null for the corresponding KPI. The bundled logs cover January–February 2024 and cannot establish September usage. The preview uses the same API and leaves counts blank initially.
+
 ### Week 4 – Integration and Finalization
 - Integrate anomaly detection results.
 - Connect backend APIs with the dashboard.
